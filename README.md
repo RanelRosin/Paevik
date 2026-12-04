@@ -1,6 +1,16 @@
-# Päevik – iPhone'i versioon
+# Päevik
 
-Päevik, mille saab iPhone'i avakuvale lisada (veebirakendus, mitte App Store'i äpp).
+**Päevik on lihtne trennipäevik telefoni jaoks.** Paned kirja, mida jõusaalis tegid, ja näed, kuidas aja jooksul arened.
+
+- **Oma kavad:** koosta trennipäevad, näiteks „Jalapäev“, koos harjutuste, seeriate ja kordustega.
+- **Trenni ajal:** märgi seeriad tehtuks. Raskused täidetakse eelmise korra järgi ja puhkuse taimer käivitub ise.
+- **Areng:** näed ajalugu nädalate kaupa, iga harjutuse graafikut ja isiklikke rekordeid.
+
+Kontot ega serverit pole: kõik andmed on ainult sinu telefonis ja rakendus töötab ka ilma internetita.
+
+## iPhone'i versioon
+
+Päevik on veebirakendus, mille saab lisada iPhone'i avakuvale. App Store'i see ei vaja.
 Tehtud prototüübist („Päevik prototüüp“, seisuga 4.12.2026 11:07): ainult mobiilivaade täisekraanil, ilma tahvli ja peegelduseta.
 
 - Ajalugu algab tühjalt. Kolm näidiskava (Jalapäev, Ülakeha, Kodutrenn) jäävad alles, neid võib muuta või kustutada.
