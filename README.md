@@ -3,8 +3,10 @@
 **Päevik on lihtne trennipäevik telefoni jaoks.** Paned kirja, mida jõusaalis tegid, ja näed, kuidas aja jooksul arened.
 
 - **Oma kavad:** koosta trennipäevad, näiteks „Jalapäev“, koos harjutuste, seeriate ja kordustega.
+- **Nädalaplaan:** vali kavale nädalapäevad (nt E ja R). Avalehel näitab kaart „Täna plaanis“ tänast kava koos nupuga „Alusta“.
 - **Trenni ajal:** märgi seeriad tehtuks. Raskused täidetakse eelmise korra järgi ja puhkuse taimer käivitub ise.
 - **Areng:** näed ajalugu nädalate kaupa, iga harjutuse graafikut ja isiklikke rekordeid.
+- **Kustutamine:** trenne ajaloost ja isiklikke rekordeid saab kustutada („Muuda“ → prügikast). Mõne sekundi jooksul saab kustutamise tagasi võtta.
 
 Kontot ega serverit pole: kõik andmed on ainult sinu telefonis ja rakendus töötab ka ilma internetita.
 
@@ -28,7 +30,7 @@ Tehtud prototüübist („Päevik prototüüp“, seisuga 4.12.2026 11:07): ainu
 | `manifest.webmanifest` | avakuva nimi, värvid ja ikoonid |
 | `sw.js` | salvestab failid telefoni, et rakendus töötaks ilma internetita |
 | `icons/` | avakuva ikoonid |
-| `fonts/` | Fraunces ja Inter (SIL Open Font License) |
+| `fonts/` | Fraunces ja Inter (SIL Open Font License, litsentsid failides `OFL-Fraunces.txt` ja `OFL-Inter.txt`) |
 
 ## Avaldamine (GitHub Pages)
 

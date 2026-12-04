@@ -3,7 +3,7 @@
    Siis laadib telefon uue versiooni alla järgmisel korral, kui rakendus internetiga avatakse,
    ja võtab selle kasutusele pärast rakenduse sulgemist ja uuesti avamist.
    Sinu trenniandmeid see ei puuduta – need on eraldi (localStorage). */
-const VERSION = 1;
+const VERSION = 2;
 const CACHE = 'paevik-v' + VERSION;
 const FILES = [
   './',

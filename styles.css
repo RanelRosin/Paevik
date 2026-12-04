@@ -658,3 +658,58 @@ button.chipbtn:hover, button.chipbtn.mirror-hover { border-color: var(--forest);
 .app-root.t .addex { max-width: 560px; }
 .wk-empty { margin: 4px 4px 14px; line-height: 1.45; }
 .sum-btns { display: flex; flex-direction: column; gap: 10px; }
+
+/* ------------------------------------------------------------ kustutamine (ajalugu, rekordid) */
+.list-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -8px 0 4px; }
+.list-tools .btn.link.sm { margin-right: -8px; flex: none; }
+.btn.link.on { background: var(--forest-t); }
+.hrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.hrow .hitem { margin-bottom: 0; flex: 1; min-width: 0; }
+.delbtn { flex: none; color: var(--terra-d); border-color: var(--terra-t); background: var(--surface); }
+.delbtn:hover:not(:disabled), .delbtn.mirror-hover:not(:disabled) { color: var(--terra-d); border-color: var(--terra); background: var(--terra-t); }
+.hrow .delbtn { width: 44px; height: 44px; border-radius: 14px; }
+.card-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card-hd .btn.link.sm { margin-right: -8px; }
+.prs li .delbtn { margin-left: 4px; }
+.sd-delete { margin-top: 10px; }
+
+/* ------------------------------------------------------------ nädalapäevade plaan */
+.wdot.plan { border-style: dashed; border-color: var(--forest); color: var(--forest); }
+.wdot.on.plan { border-style: solid; color: var(--on-forest); }
+.wdot.today.plan { border-color: var(--terra); color: var(--terra-d); }
+.wlegend { display: flex; gap: 16px; width: 100%; font-size: 12px; color: var(--muted); margin-top: -2px; }
+.wlegend span { display: inline-flex; align-items: center; gap: 6px; }
+.lg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.lg.on { background: var(--forest); }
+.lg.plan { border: 1.5px dashed var(--forest); }
+
+.plancard { padding: 14px 16px; margin-bottom: 14px; border-color: var(--forest-t2); background: var(--surface); }
+.plancard .overline { color: var(--forest); margin-bottom: 4px; }
+.plancard.next .overline { color: var(--muted); }
+.plan-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.plan-row + .plan-row { border-top: 1px dashed var(--line); }
+.plan-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.plan-name b { font-family: var(--serif); font-size: 20px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.plan-name small { font-size: 13px; }
+.plan-row .btn.sm { flex: none; }
+.app-root.t .train-grid .plancard { margin-bottom: 4px; }
+
+.pre-days { display: flex; gap: 5px; }
+.pd { width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--faint); background: var(--bg); }
+.pd.on { background: var(--forest-t); color: var(--forest); }
+.pd.on.now { background: var(--forest); color: var(--on-forest); }
+.badge-today { display: inline-block; vertical-align: 3px; margin-left: 6px; font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--terra-d); background: var(--terra-t); padding: 2px 8px; border-radius: 999px; }
+
+.ed-days-lbl { margin-top: 16px; }
+.daypick { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.app-root.t .daypick { max-width: 440px; }
+.dayp { height: 44px; border-radius: 12px; border: 1.5px solid var(--line2); background: var(--surface); font-weight: 700; font-size: 15px; color: var(--muted); text-align: center; }
+.dayp:hover, .dayp.mirror-hover { border-color: var(--forest); color: var(--forest); }
+.dayp.on { background: var(--forest); border-color: var(--forest); color: var(--on-forest); }
+.ed-hint { margin: 8px 0 0; }
+
+/* ------------------------------------------------------------ teade koos „Võta tagasi“ nupuga */
+.toast.has-undo { display: flex; align-items: center; gap: 14px; white-space: normal; width: calc(100% - 32px); max-width: 440px; padding: 10px 10px 10px 16px; border-radius: 16px; }
+.toast.has-undo span { flex: 1; min-width: 0; line-height: 1.3; }
+.toast-undo { flex: none; height: 34px; padding: 0 12px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--on-ink); background: rgba(127, 127, 127, .22); }
+.toast-undo:hover, .toast-undo.mirror-hover { background: rgba(127, 127, 127, .36); }

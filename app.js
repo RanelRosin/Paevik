@@ -178,6 +178,27 @@
       'toast.needEx': 'Lisa vähemalt üks harjutus',
       'toast.deleted': 'Kava on kustutatud',
       'toast.exName': 'Kirjuta harjutuse nimi',
+
+      edit: 'Muuda',
+      editDone: 'Valmis',
+      undo: 'Võta tagasi',
+      'hist.delete': 'Kustuta trenn',
+      'hist.deleteAria': (name, date) => `Kustuta trenn „${name}“, ${date}`,
+      'toast.sessionDeleted': 'Trenn on kustutatud',
+      'rec.deleteAria': (name) => `Kustuta rekord: ${name}`,
+      'prog.noRecords': 'Rekordeid pole. Uued tekivad järgmistest trennidest.',
+      'toast.recordDeleted': 'Rekord on kustutatud, trennid jäävad alles',
+      'ed.days': 'Planeeritud päevad',
+      'ed.daysHint': 'Vali, millistel nädalapäevadel seda kava teed. Võib jätta ka tühjaks.',
+      'plan.today': 'Täna plaanis',
+      'plan.next': 'Järgmine plaanis',
+      'plan.tomorrow': 'homme',
+      'plan.done': 'Tehtud',
+      'plan.todayBadge': 'Täna',
+      'plan.daysAria': (days) => `Plaanis: ${days}`,
+      thisWeekPlan: (c, g) => `See nädal: ${c} / ${g} trenni`,
+      'legend.done': 'tehtud',
+      'legend.plan': 'plaanis',
     },
 
     en: {
@@ -342,6 +363,27 @@
       'toast.needEx': 'Add at least one exercise',
       'toast.deleted': 'Routine deleted',
       'toast.exName': 'Type the exercise name',
+
+      edit: 'Edit',
+      editDone: 'Done',
+      undo: 'Undo',
+      'hist.delete': 'Delete workout',
+      'hist.deleteAria': (name, date) => `Delete workout “${name}”, ${date}`,
+      'toast.sessionDeleted': 'Workout deleted',
+      'rec.deleteAria': (name) => `Delete record: ${name}`,
+      'prog.noRecords': 'No records. New ones appear from your next workouts.',
+      'toast.recordDeleted': 'Record deleted, workouts are kept',
+      'ed.days': 'Planned days',
+      'ed.daysHint': 'Pick the weekdays you do this routine. You can leave it empty.',
+      'plan.today': 'Planned for today',
+      'plan.next': 'Next planned',
+      'plan.tomorrow': 'tomorrow',
+      'plan.done': 'Done',
+      'plan.todayBadge': 'Today',
+      'plan.daysAria': (days) => `Planned: ${days}`,
+      thisWeekPlan: (c, g) => `This week: ${c} / ${g} workouts`,
+      'legend.done': 'done',
+      'legend.plan': 'planned',
     },
   };
 
@@ -487,6 +529,31 @@
     return best;
   }
 
+  // Isiklik rekord: nagu bestOf, aga kustutatud rekordi puhul ei arvestata trenne, mis olid kustutamise hetkel olemas
+  function bestRecord(key) {
+    const skip = state.recordResets[key];
+    const skipIds = Array.isArray(skip) ? new Set(skip) : null;
+    const after = typeof skip === 'number' ? skip : 0;
+    let best = null;
+    for (const s of state.history) {
+      if (s.date <= after || (skipIds && skipIds.has(s.id))) continue;
+      for (const ex of s.exercises) {
+        if (exKey(ex.name) !== key) continue;
+        for (const st of ex.sets) {
+          if (!best || st.kg > best.kg || (st.kg === best.kg && st.reps > best.reps)) best = { kg: st.kg, reps: st.reps, date: s.date };
+        }
+      }
+    }
+    return best;
+  }
+  const recordList = () => trainedList().map((x) => ({ ...x, best: bestRecord(x.key) })).filter((x) => x.best);
+
+  // Nädalapäevad: 0 = esmaspäev … 6 = pühapäev
+  const todayIdx = () => (new Date().getDay() + 6) % 7;
+  const wdName = (i) => weekdayName(addDays(mondayOf(new Date()), i));
+  const plannedOn = (i) => state.presets.filter((p) => Array.isArray(p.days) && p.days.includes(i));
+  const doneTodayFor = (pid) => state.history.some((s) => s.presetId === pid && sameDay(new Date(s.date), new Date()));
+
   // Harjutused, mida on tehtud – kõige sagedamini tehtud eespool
   function trainedList() {
     const map = new Map();
@@ -533,15 +600,15 @@
   // ---------------------------------------------------------------- näidisandmed
   const seedPresets = () => [
     {
-      id: 'p-legs', name: { et: 'Jalapäev', en: 'Leg day' },
+      id: 'p-legs', name: { et: 'Jalapäev', en: 'Leg day' }, days: [0, 4],
       exercises: [{ name: 'Kükk', sets: 3, reps: 8 }, { name: 'Rumeenia jõutõmme', sets: 3, reps: 10 }, { name: 'Väljaasted', sets: 3, reps: 12 }, { name: 'Sääretõsted', sets: 3, reps: 15 }],
     },
     {
-      id: 'p-upper', name: { et: 'Ülakeha', en: 'Upper body' },
+      id: 'p-upper', name: { et: 'Ülakeha', en: 'Upper body' }, days: [2],
       exercises: [{ name: 'Lamades surumine', sets: 3, reps: 8 }, { name: 'Kangi sõudmine', sets: 3, reps: 10 }, { name: 'Õlapress', sets: 3, reps: 10 }, { name: 'Lõuatõmme', sets: 3, reps: 6 }],
     },
     {
-      id: 'p-home', name: { et: 'Kodutrenn', en: 'Home workout' },
+      id: 'p-home', name: { et: 'Kodutrenn', en: 'Home workout' }, days: [5],
       exercises: [{ name: 'Kätekõverdused', sets: 3, reps: 15 }, { name: 'Väljaasted', sets: 3, reps: 12 }, { name: 'Kõhulihased', sets: 3, reps: 20 }],
     },
   ];
@@ -553,6 +620,7 @@
       presets: seedPresets(), history: [],
       workout: null, workoutOpen: false, draft: null,
       progEx: 'kykk', sheet: null, toast: null,
+      recordResets: {}, editHist: false, editRec: false,
     };
   }
 
@@ -563,6 +631,11 @@
       const s = JSON.parse(raw);
       if (!s || s.v !== 2 || !Array.isArray(s.history) || !Array.isArray(s.presets)) return null;
       if (!LANGS.includes(s.lang)) s.lang = 'et';
+      // Uuemad väljad: telefonis olevad andmed jäävad alles, puuduv osa lisatakse vaikimisi väärtusega
+      s.presets.forEach((p) => { if (!Array.isArray(p.days)) p.days = []; });
+      if (!s.recordResets || typeof s.recordResets !== 'object') s.recordResets = {};
+      s.editHist = false;
+      s.editRec = false;
       s.toast = null;
       s.sheet = null;
       return s;
@@ -599,7 +672,42 @@
   const themeIcon = (v) => (v === 'dark' ? 'moon' : v === 'light' ? 'sun' : 'auto');
 
   // ---------------------------------------------------------------- tegevused
-  function toast(text) { state.toast = { text, until: Date.now() + 2400 }; }
+  // Teade; kustutamise järel on teates ka „Võta tagasi“ (6 s)
+  let undoBuf = null;
+  function toast(text, withUndo) {
+    if (!withUndo) undoBuf = null;
+    state.toast = { text, until: Date.now() + (withUndo ? 6000 : 2400), undo: !!withUndo };
+  }
+
+  function deleteSession(id) {
+    const i = state.history.findIndex((s) => s.id === id);
+    if (i < 0) return;
+    const [item] = state.history.splice(i, 1);
+    state.stack = state.stack.filter((x) => !(x.type === 'session' && x.id === id));
+    if (!state.history.length) state.editHist = false;
+    toast(t('toast.sessionDeleted'), true);
+    undoBuf = { kind: 'session', item, index: i };
+  }
+
+  // Rekordi kustutamine: ajalugu ja graafik jäävad samaks, rekord arvestatakse edaspidi uutest trennidest
+  function deleteRecord(key) {
+    if (!key) return;
+    const prev = state.recordResets[key];
+    const ids = state.history.filter((s) => s.exercises.some((x) => exKey(x.name) === key)).map((s) => s.id);
+    state.recordResets[key] = [...new Set([...(Array.isArray(prev) ? prev : []), ...ids])];
+    if (!recordList().length) state.editRec = false;
+    toast(t('toast.recordDeleted'), true);
+    undoBuf = { kind: 'record', key, prev };
+  }
+
+  function undoLast() {
+    const u = undoBuf;
+    undoBuf = null;
+    state.toast = null;
+    if (!u) return;
+    if (u.kind === 'session') state.history.splice(Math.min(u.index, state.history.length), 0, u.item);
+    if (u.kind === 'record') { if (u.prev == null) delete state.recordResets[u.key]; else state.recordResets[u.key] = u.prev; }
+  }
 
   function setLang(l) {
     state.sheet = null;
@@ -687,7 +795,7 @@
     // Rekordid: suurem raskus kui varem (kehakaaluga harjutustel rohkem kordusi)
     const records = [];
     for (const ex of done) {
-      const prev = bestOf(exKey(ex.name));
+      const prev = bestRecord(exKey(ex.name));
       if (!prev) continue;
       const top = ex.sets.reduce((b, s) => (!b || s.kg > b.kg || (s.kg === b.kg && s.reps > b.reps) ? s : b), null);
       if (top.kg > prev.kg || (top.kg === 0 && prev.kg === 0 && top.reps > prev.reps)) {
@@ -707,7 +815,7 @@
 
   // ----- kava koostamine (mustand hoitakse olekus, et mõlemad seadmed näeksid sama)
   function newDraft() {
-    state.draft = { id: null, name: '', exercises: [{ name: '', sets: 3, reps: 10 }] };
+    state.draft = { id: null, name: '', days: [], exercises: [{ name: '', sets: 3, reps: 10 }] };
     state.stack.push({ type: 'edit' });
     pendingFocus = 'ed-name';
   }
@@ -715,7 +823,7 @@
   function editDraft(id) {
     const p = findPreset(id);
     if (!p) return;
-    state.draft = { id: p.id, name: presetName(p), exercises: p.exercises.map((e) => ({ name: exLabel(e.name), sets: e.sets, reps: e.reps })) };
+    state.draft = { id: p.id, name: presetName(p), days: (p.days || []).slice(), exercises: p.exercises.map((e) => ({ name: exLabel(e.name), sets: e.sets, reps: e.reps })) };
     state.stack.push({ type: 'edit' });
   }
 
@@ -723,7 +831,7 @@
     const s = findSession(sid);
     if (!s) return;
     const common = (arr) => { const c = {}; arr.forEach((x) => { c[x] = (c[x] || 0) + 1; }); return Number(Object.keys(c).sort((a, b) => c[b] - c[a])[0]); };
-    state.draft = { id: null, name: '', exercises: s.exercises.map((e) => ({ name: exLabel(e.name), sets: e.sets.length, reps: common(e.sets.map((x) => x.reps)) || 10 })) };
+    state.draft = { id: null, name: '', days: [], exercises: s.exercises.map((e) => ({ name: exLabel(e.name), sets: e.sets.length, reps: common(e.sets.map((x) => x.reps)) || 10 })) };
     state.tab = 'trenn';
     state.stack = [{ type: 'edit' }];
     pendingFocus = 'ed-name';
@@ -736,13 +844,15 @@
     const exercises = D.exercises.filter((e) => e.name.trim()).map((e) => ({ name: e.name.trim(), sets: e.sets, reps: e.reps }));
     if (!name) { toast(t('toast.needName')); pendingFocus = 'ed-name'; return; }
     if (!exercises.length) { toast(t('toast.needEx')); return; }
+    const days = [...new Set(D.days || [])].filter((i) => i >= 0 && i <= 6).sort((a, b) => a - b);
     const old = D.id && findPreset(D.id);
     if (old) {
       // Näidiskava jääb kahekeelseks, kui nime ei muudetud
       old.name = typeof old.name === 'object' && name === tr(old.name) ? old.name : name;
       old.exercises = exercises;
+      old.days = days;
     } else {
-      state.presets.push({ id: uid('p'), name, exercises });
+      state.presets.push({ id: uid('p'), name, days, exercises });
     }
     state.draft = null;
     state.stack = state.stack.filter((x) => x.type !== 'edit');
@@ -765,7 +875,7 @@
     switch (a) {
       case 'tab':
       case 'go-tab':
-        S.tab = ds.tab; S.stack = []; S.draft = null; break;
+        S.tab = ds.tab; S.stack = []; S.draft = null; S.editHist = false; S.editRec = false; break;
       case 'back': {
         const top = S.stack.pop();
         if (top && top.type === 'edit') S.draft = null;
@@ -795,6 +905,19 @@
         break;
       }
       case 'draft-remove': if (S.draft) S.draft.exercises.splice(Number(ds.i), 1); break;
+      case 'draft-day': {
+        if (!S.draft) break;
+        const i = Number(ds.val);
+        const days = S.draft.days || (S.draft.days = []);
+        const at = days.indexOf(i);
+        if (at >= 0) days.splice(at, 1); else days.push(i);
+        break;
+      }
+      case 'hist-edit': S.editHist = !S.editHist; break;
+      case 'rec-edit': S.editRec = !S.editRec; break;
+      case 'del-session': deleteSession(ds.id); break;
+      case 'del-record': deleteRecord(ds.val); break;
+      case 'undo': undoLast(); break;
       case 'draft-save': saveDraft(); break;
       case 'ask-delete': S.sheet = { type: 'delete' }; break;
       case 'delete-preset': deletePreset(); break;
@@ -881,31 +1004,74 @@
     return `<header class="hd" data-m="hd"><div class="hd-main">${o.over ? `<div class="overline">${o.over}</div>` : ''}<h1 class="h1">${o.title}</h1>${o.sub ? `<p class="sub">${o.sub}</p>` : ''}</div>${tools}</header>`;
   }
 
-  function histItem(s, sel) {
+  // Teate HTML; kustutamise järel on sees ka „Võta tagasi“ nupp
+  function toastMarkup() {
+    const T = state.toast;
+    if (!T) return '';
+    return `<div class="toast ${T.undo ? 'has-undo' : ''}" role="status"><span>${esc(T.text)}</span>${T.undo ? `<button class="toast-undo" data-action="undo" data-m="toast-undo">${t('undo')}</button>` : ''}</div>`;
+  }
+
+  function histItem(s, sel, edit) {
     const dt = new Date(s.date);
     const vol = sessionVolume(s);
-    return `<button class="hitem ${sel ? 'sel' : ''}" data-action="open-session" data-id="${s.id}" data-m="hist-${s.id}">
+    const row = `<button class="hitem ${sel ? 'sel' : ''}" data-action="open-session" data-id="${s.id}" data-m="hist-${s.id}">
       <span class="hdate"><b>${dt.getDate()}</b><small>${t('months')[dt.getMonth()]}</small></span>
       <span class="hmid"><span class="htitle">${esc(sessionTitle(s))}</span><span class="hsub">${dayWord(dt)} · ${s.duration} min</span></span>
       <span class="hvol num">${vol ? fmtInt(vol) + ' kg' : ''}</span>
     </button>`;
+    if (!edit) return row;
+    return `<div class="hrow" data-m="hrow-${s.id}">${row}<button class="icbtn delbtn" data-action="del-session" data-id="${s.id}" data-m="hdel-${s.id}" aria-label="${esc(t('hist.deleteAria', sessionTitle(s), dShort(dt)))}">${icon('trash', 18)}</button></div>`;
   }
 
+  // Nädala ringid: täidetud = trenn tehtud, katkendjoon = kava plaanitud sellele päevale
   function streakCard() {
     const n = weekStreak();
     const mon = mondayOf(new Date());
-    const today = new Date();
+    const ti = todayIdx();
+    const plannedTotal = state.presets.reduce((a, p) => a + ((p.days && p.days.length) || 0), 0);
     const dots = t('wd').map((letter, i) => {
       const day = addDays(mon, i);
       const on = state.history.some((s) => sameDay(new Date(s.date), day));
-      const isToday = sameDay(day, today);
-      return `<span class="wdot ${on ? 'on' : ''} ${isToday && !on ? 'today' : ''}" data-m="wdot-${i}">${letter}</span>`;
+      const ps = plannedOn(i);
+      const label = cap(wdName(i)) + (ps.length ? ' · ' + ps.map(presetName).join(', ') : '');
+      return `<span class="wdot ${on ? 'on' : ''} ${ps.length ? 'plan' : ''} ${i === ti && !on ? 'today' : ''}" data-m="wdot-${i}" title="${esc(label)}">${letter}</span>`;
     }).join('');
+    const cnt = sessionsInWeek(mon).length;
+    const legend = plannedTotal
+      ? `<span class="wlegend" aria-hidden="true"><span><i class="lg on"></i>${t('legend.done')}</span><span><i class="lg plan"></i>${t('legend.plan')}</span></span>`
+      : '';
     return `<section class="card streak" data-m="streak">
       <span class="flame">${icon('flame', 22)}</span>
-      <span class="streak-t"><b>${t('streak', n)}</b><span class="muted sm">${t('thisWeek', sessionsInWeek(mon).length)}</span></span>
+      <span class="streak-t"><b>${t('streak', n)}</b><span class="muted sm">${plannedTotal ? t('thisWeekPlan', cnt, plannedTotal) : t('thisWeek', cnt)}</span></span>
       <span class="wdots">${dots}</span>
+      ${legend}
     </section>`;
+  }
+
+  // „Täna plaanis“: tänaseks plaanitud kavad koos alustamise nupuga; kui tänaseks midagi pole, järgmine plaanitud päev
+  function planCard() {
+    const ti = todayIdx();
+    const todays = plannedOn(ti);
+    if (todays.length) {
+      const rows = todays.map((p) => {
+        const done = doneTodayFor(p.id);
+        return `<div class="plan-row" data-m="plan-${p.id}">
+          <span class="plan-name"><b>${esc(presetName(p))}</b><small class="muted">${t('pre.exCount', p.exercises.length)}</small></span>
+          ${done ? `<span class="st done">${icon('check', 14)} ${t('plan.done')}</span>`
+            : `<button class="btn primary sm" data-action="start-preset" data-id="${p.id}" data-m="plan-start-${p.id}">${icon('play', 14)} ${t('pre.start')}</button>`}
+        </div>`;
+      }).join('');
+      return `<section class="card plancard" data-m="plan-card"><div class="overline">${t('plan.today')} · ${cap(wdName(ti))}</div>${rows}</section>`;
+    }
+    for (let k = 1; k <= 7; k++) {
+      const i = (ti + k) % 7;
+      const ps = plannedOn(i);
+      if (!ps.length) continue;
+      const when = k === 1 ? t('plan.tomorrow') : wdName(i);
+      return `<section class="card plancard next" data-m="plan-card"><div class="overline">${t('plan.next')}</div>
+        <div class="plan-row"><span class="plan-name"><b>${esc(ps.map(presetName).join(', '))}</b><small class="muted">${cap(when)}</small></span></div></section>`;
+    }
+    return '';
   }
 
   function presetCard(p) {
@@ -913,11 +1079,17 @@
     const more = p.exercises.length - shown.length;
     const last = lastDoneOf(p.id);
     const name = presetName(p);
+    const days = p.days || [];
+    const ti = todayIdx();
+    const daysRow = days.length
+      ? `<div class="pre-days" aria-label="${esc(t('plan.daysAria', days.map(wdName).join(', ')))}">${t('wd').map((l, i) => `<span class="pd ${days.includes(i) ? 'on' : ''} ${i === ti ? 'now' : ''}">${l}</span>`).join('')}</div>`
+      : '';
     return `<section class="card preset" data-m="pre-${p.id}">
       <div class="pre-hd">
-        <div class="pre-tt"><h3 class="pre-name">${esc(name)}</h3><span class="muted sm">${t('pre.exCount', p.exercises.length)} · ${last ? t('pre.last', relDay(new Date(last.date))) : t('pre.never')}</span></div>
+        <div class="pre-tt"><h3 class="pre-name">${esc(name)}${days.includes(ti) ? ` <span class="badge-today">${t('plan.todayBadge')}</span>` : ''}</h3><span class="muted sm">${t('pre.exCount', p.exercises.length)} · ${last ? t('pre.last', relDay(new Date(last.date))) : t('pre.never')}</span></div>
         <button class="icbtn sm" data-action="edit-preset" data-id="${p.id}" data-m="pre-edit-${p.id}" aria-label="${esc(t('pre.editAria', name))}">${icon('pencil', 17)}</button>
       </div>
+      ${daysRow}
       <ul class="pre-ex">${shown.map((e, i) => `<li><span class="exn">${i + 1}</span><span class="pre-exn">${esc(exLabel(e.name))}</span><span class="num muted">${e.sets} × ${e.reps}</span></li>`).join('')}${more > 0 ? `<li class="more muted">${t('pre.more', more)}</li>` : ''}</ul>
       <button class="btn primary" data-action="start-preset" data-id="${p.id}" data-m="pre-start-${p.id}">${icon('play', 16)} ${t('pre.start')}</button>
     </section>`;
@@ -955,12 +1127,16 @@
     </div></div>`;
 
   function prCard() {
-    const rows = trainedList().slice(0, 8).map((x) => {
-      const b = bestOf(x.key);
-      return `<li data-m="pr-${slug(x.key)}"><span class="star">${icon('star', 18)}</span><span class="pr-t"><span class="pr-n">${esc(exLabel(x.name))}</span><small>${dShort(new Date(b.date))}</small></span>
-        <span class="pr-v num">${liftLabel(b.kg, b.reps)}</span></li>`;
+    const list = recordList().slice(0, 10);
+    const edit = state.editRec && list.length > 0;
+    const rows = list.map((x) => {
+      const b = x.best;
+      const name = exLabel(x.name);
+      return `<li data-m="pr-${slug(x.key)}"><span class="star">${icon('star', 18)}</span><span class="pr-t"><span class="pr-n">${esc(name)}</span><small>${dShort(new Date(b.date))}</small></span>
+        <span class="pr-v num">${liftLabel(b.kg, b.reps)}</span>${edit ? `<button class="icbtn sm delbtn" data-action="del-record" data-val="${esc(x.key)}" data-m="rdel-${slug(x.key)}" aria-label="${esc(t('rec.deleteAria', name))}">${icon('trash', 16)}</button>` : ''}</li>`;
     }).join('');
-    return `<section class="card prcard" data-m="prs"><h2 class="h3">${t('prog.records')}</h2><ul class="prs">${rows}</ul></section>`;
+    const btn = list.length ? `<button class="btn link sm ${edit ? 'on' : ''}" data-action="rec-edit" data-m="rec-edit" aria-pressed="${edit}">${edit ? `${icon('check', 16)} ${t('editDone')}` : `${icon('pencil', 16)} ${t('edit')}`}</button>` : '';
+    return `<section class="card prcard" data-m="prs"><div class="card-hd"><h2 class="h3">${t('prog.records')}</h2>${btn}</div><ul class="prs">${rows || `<li class="muted sm">${t('prog.noRecords')}</li>`}</ul></section>`;
   }
 
   function niceStep(raw) {
@@ -1040,7 +1216,8 @@
       </section>`).join('');
     return `<div class="sd-head" data-m="sd-head"><div class="overline">${dLong(dt)}</div><h1 class="h2">${esc(sessionTitle(s))}</h1></div>
       <div class="tiles">${tile('dur', s.duration, 'min', t('duration'))}${tile('sets', sessionSets(s), '', t('sets'))}${tile('vol', m.v, m.u, t('volume'))}</div>
-      <div class="${d === 't' ? 'sx-grid' : ''}">${blocks}</div>`;
+      <div class="${d === 't' ? 'sx-grid' : ''}">${blocks}</div>
+      <button class="btn link danger wide sd-delete" data-action="del-session" data-id="${s.id}" data-m="sd-delete">${icon('trash', 16)} ${t('hist.delete')}</button>`;
   }
 
   function exBlock(ex, i) {
@@ -1126,8 +1303,8 @@
   // ---------------------------------------------------------------- ekraanid
   function viewTrain(d) {
     const head = pageHead(d, { over: dLong(new Date()), title: t('train.title') });
-    if (d === 'p') return scr('trenn', head + streakCard() + presetsSection() + recentList(3));
-    return scr('trenn', head + `<div class="train-grid"><div>${presetsSection()}</div><div>${streakCard()}${recentList(5)}</div></div>`);
+    if (d === 'p') return scr('trenn', head + planCard() + streakCard() + presetsSection() + recentList(3));
+    return scr('trenn', head + `<div class="train-grid"><div>${planCard()}${presetsSection()}</div><div>${streakCard()}${recentList(5)}</div></div>`);
   }
 
   function viewEditor(d) {
@@ -1148,6 +1325,12 @@
     const form = `
       <label class="lbl" for="ed-name-${d}">${t('ed.name')}</label>
       <input id="ed-name-${d}" class="field ed-name" type="text" autocomplete="off" spellcheck="false" data-action="draft-name" data-m="ed-name" value="${esc(D.name)}" placeholder="${esc(t('ed.namePh'))}">
+      <div class="lbl ed-days-lbl">${t('ed.days')}</div>
+      <div class="daypick" role="group" aria-label="${esc(t('ed.days'))}">${t('wd').map((l, i) => {
+        const on = (D.days || []).includes(i);
+        return `<button class="dayp ${on ? 'on' : ''}" data-action="draft-day" data-val="${i}" data-m="ed-day-${i}" aria-pressed="${on}" aria-label="${esc(cap(wdName(i)))}" title="${esc(cap(wdName(i)))}">${l}</button>`;
+      }).join('')}</div>
+      <p class="muted sm ed-hint">${t('ed.daysHint')}</p>
       <div class="sec-hd"><h2 class="h3">${t('ed.exercises')}</h2></div>
       <div class="ed-list">${rows || `<p class="muted sm ed-none">${t('ed.noEx')}</p>`}</div>
       <button class="addset ed-add" data-action="draft-add" data-m="ed-add">${icon('plus', 16)} ${t('ed.addEx')}</button>
@@ -1179,8 +1362,10 @@
       g.items.push(s);
     }
     const sel = d === 't' ? selId || (hs[0] && hs[0].id) : null;
-    const list = pageHead(d, { title: t('hist.title'), sub: t('hist.sub', hs.length, m.v, m.u) })
-      + (groups.length ? groups.map((g) => `<div class="grp">${g.label}</div>${g.items.map((s) => histItem(s, s.id === sel)).join('')}`).join('')
+    const edit = state.editHist && hs.length > 0;
+    const tools = `<div class="list-tools" data-m="hist-tools"><span class="muted sm">${t('hist.sub', hs.length, m.v, m.u)}</span>${hs.length ? `<button class="btn link sm ${edit ? 'on' : ''}" data-action="hist-edit" data-m="hist-edit" aria-pressed="${edit}">${edit ? `${icon('check', 16)} ${t('editDone')}` : `${icon('pencil', 16)} ${t('edit')}`}</button>` : ''}</div>`;
+    const list = pageHead(d, { title: t('hist.title') }) + tools
+      + (groups.length ? groups.map((g) => `<div class="grp">${g.label}</div>${g.items.map((s) => histItem(s, s.id === sel, edit)).join('')}`).join('')
         : `<div class="empty" data-m="empty"><b>${t('hist.empty')}</b><span>${t('hist.emptySub')}</span></div>`);
     if (d === 'p') return scr('ajalugu', list);
     return `<div class="md"><main class="scr md-list" data-scroll="ajalugu">${list}</main>
@@ -1291,7 +1476,7 @@
     if (state.workout && state.workoutOpen) { body = viewWorkout(d); full = true; }
     else if (top && top.type === 'summary') { body = viewSummary(d); full = true; }
     else body = viewTab(d);
-    const toastHtml = state.toast ? `<div class="toast" role="status">${esc(state.toast.text)}</div>` : '';
+    const toastHtml = toastMarkup();
     if (d === 'p') {
       const nav = full ? '' : `<nav class="tabbar">${TABS.map((x) => `<button class="tab ${state.tab === x.id ? 'on' : ''}" data-action="tab" data-tab="${x.id}" data-m="nav-${x.id}">${icon(x.icon, 24)}<span>${t('tab.' + x.id)}</span></button>`).join('')}</nav>`;
       return { cls: full ? 'is-full' : '', html: body + (full ? '' : miniBar()) + nav + sheetHtml() + toastHtml };
@@ -1360,7 +1545,7 @@
   // et iPhone'is ei sulguks klaviatuur, kui parasjagu numbreid sisestad.
   function showToastNow() {
     root.querySelectorAll('.toast').forEach((n) => n.remove());
-    if (state.toast) root.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${esc(state.toast.text)}</div>`);
+    if (state.toast) root.insertAdjacentHTML('beforeend', toastMarkup());
   }
 
   // ---------------------------------------------------------------- sündmused
@@ -1398,7 +1583,7 @@
   // ---------------------------------------------------------------- taimer
   setInterval(() => {
     const S = state;
-    if (S.toast && Date.now() > S.toast.until) { S.toast = null; root.querySelectorAll('.toast').forEach((n) => n.remove()); }
+    if (S.toast && Date.now() > S.toast.until) { if (S.toast.undo) undoBuf = null; S.toast = null; root.querySelectorAll('.toast').forEach((n) => n.remove()); }
     const W = S.workout;
     if (W) {
       if (W.rest && Date.now() >= W.rest.until) {
