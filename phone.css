@@ -1,0 +1,53 @@
+/* Päevik – iPhone'i versiooni lisastiil (laetakse pärast styles.css-i).
+   styles.css on sama mis prototüübis. Siin on ainult see, mis päris telefonis erineb:
+   täisekraan ilma telefoniraamita ning ruum iPhone'i olekuribale, sälgule ja koduribale (safe area). */
+
+html, body { height: 100%; }
+body {
+  position: fixed; inset: 0;            /* leht ise ei keri ega vetru – kerivad ainult rakenduse vaated */
+  overflow: hidden;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.app-root.p {
+  background: var(--bg);
+  user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none;          /* pikk vajutus ei ava teksti menüüd */
+  -webkit-tap-highlight-color: transparent;
+}
+.app-root.p input { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+.app-root.p button, .app-root.p input { touch-action: manipulation; }  /* kiire puudutus, ilma topeltpuudutuse suumita */
+.app-root.p .scr { overscroll-behavior: contain; }
+
+/* iPhone suurendab lehte, kui sisestusvälja kiri on alla 16 px – seepärast 16 px */
+.cell, .addex .field, .ed-exname { font-size: 16px; }
+
+/* Ülemine ruum: prototüübis oli 54–60 px võltssälgu jaoks, päris telefonis annab selle iPhone ise */
+.app-root.p .scr { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }
+.topnav { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+.wk-top { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+.toast {
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  width: max-content; max-width: calc(100% - 32px); white-space: normal; text-align: center;
+}
+
+/* Alumine ruum (kodurida). Järjekord on oluline: trenni vaate reegel peab tulema pärast is-full reeglit. */
+.app-root.p.is-full .scr { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); }
+.app-root.p .scr.wkscr { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); }
+.tabbar { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+.restbar { bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 4px)); }
+.sheet {
+  padding-bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 16px);
+  max-height: calc(100% - env(safe-area-inset-top, 0px) - 24px); overflow-y: auto;
+}
+
+/* Lai ekraan (telefon küljeli, iPad, arvuti brauser): rakendus jääb kitsa veeruna keskele */
+@media (min-width: 600px) {
+  body { background: var(--desk); }
+  .app-root.p {
+    left: 50%; right: auto; width: 480px; margin-left: -240px;
+    border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
+}

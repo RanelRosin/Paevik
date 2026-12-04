@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Päevik</title>
+<meta name="description" content="Päevik">
+<meta name="theme-color" content="#F6F1E7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Päevik">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script>
+  /* Kujundus enne joonistamist paika, et tume režiim ei vilgutaks heledat lehte */
+  try {
+    var th = localStorage.getItem('paevik-iphone-theme') || 'system';
+    if (th !== 'light' && th !== 'dark') th = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', th);
+    if (th === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#161917');
+  } catch (e) { /* jääb hele */ }
+</script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="phone.css">
+</head>
+<body>
+<div class="app-root p" id="app-phone"></div>
+<noscript>Päevik vajab tööks JavaScripti.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
